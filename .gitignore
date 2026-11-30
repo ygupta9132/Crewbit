@@ -1,0 +1,28 @@
+# Secrets. .env.example is committed and must stay placeholder-only.
+.env
+.env.*
+!.env.example
+
+# Dependencies
+node_modules/
+venv/
+.venv/
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Build output
+dist/
+build/
+
+# Generated at runtime: the local vector store and whatever users upload.
+# HR-Policy.pdf is a sample and stays tracked; new uploads will not be.
+chrome_langchain_db/
+backend/chrome_langchain_db/
+backend/policy_uploads/
+
+# Noise
+*.log
+.DS_Store
+Thumbs.db

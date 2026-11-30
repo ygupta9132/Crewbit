@@ -108,12 +108,17 @@ from fastapi.responses import RedirectResponse, JSONResponse
 from msal import ConfidentialClientApplication
 import uvicorn
 import requests
+import os
+from dotenv import load_dotenv
 
-# ===== Azure AD App Config (Fill in yours) =====
-CLIENT_ID = "69542bee-ac05-4410-8854-26c108bc2872"
-CLIENT_SECRET = "AIm8Q~ZoXTvGRSosoCS.ftZ75wCvIWiqKiAeHcL7"
-TENANT_ID = "c57c02f0-f2ee-4fad-b998-31adfb0d722b"
-REDIRECT_URI = "http://localhost:9002/auth/redirect"
+# ===== Azure AD App Config =====
+# Read from the environment, never hardcoded. Copy .env.example to .env
+# and fill it in there; .env is gitignored, this file is committed.
+load_dotenv()
+CLIENT_ID = os.getenv("CLIENT_ID")
+CLIENT_SECRET = os.getenv("CLIENT_SECRET")
+TENANT_ID = os.getenv("TENANT_ID")
+REDIRECT_URI = os.getenv("REDIRECT_URI", "http://localhost:8000/ms/callback")
 SCOPES = ["User.Read", "Mail.Read"]
 
 app = FastAPI()
