@@ -7,7 +7,9 @@ transformers
 imapclient
 pyzmail36
 torch
-fastapi 
-uvicorn 
+fastapi
+uvicorn
 pydantic
 python-multipart
+python-dotenv
+msal
