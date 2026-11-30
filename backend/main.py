@@ -8,6 +8,11 @@ from fastapi.middleware.cors import CORSMiddleware
 from starlette.middleware.sessions import SessionMiddleware
 from starlette.responses import RedirectResponse, JSONResponse
 import msal
+from pydantic import BaseModel
+
+import sentiment
+from hr_agent import query_hr_agent
+from vectorstore import citations, format_context, ingest_pdf, search
 
 # ------------------ Load environment ------------------
 load_dotenv()
@@ -106,13 +111,81 @@ async def get_emails(request: Request):
     resp = requests.get(graph_url, headers=headers)
     return JSONResponse(resp.json())
 
+UPLOAD_DIR = os.getenv("POLICY_UPLOAD_DIR", "./policy_uploads")
+
+
+class QueryRequest(BaseModel):
+    question: str
+
+
 @app.post("/upload-policy")
 async def upload_policy(file: UploadFile = File(...)):
-    """Upload HR policy document (placeholder: just save filename)"""
-    file_location = f"./uploads/{uuid.uuid4()}-{file.filename}"
+    """Save a policy PDF and index it so questions can be answered from it."""
+    if not file.filename.lower().endswith(".pdf"):
+        raise HTTPException(status_code=400, detail="Only PDF policies are supported")
+
+    # The directory is not in the repository, so create it rather than failing
+    # on the first upload the way the previous version did.
+    os.makedirs(UPLOAD_DIR, exist_ok=True)
+    file_location = os.path.join(UPLOAD_DIR, f"{uuid.uuid4()}-{file.filename}")
     with open(file_location, "wb") as f:
         f.write(await file.read())
-    return {"status": "success", "filename": file.filename, "saved_as": file_location}
+
+    try:
+        chunks = ingest_pdf(file_location, source_name=file.filename)
+    except Exception as exc:
+        # Keep the file: indexing can be retried, a lost upload cannot.
+        raise HTTPException(
+            status_code=502,
+            detail=f"Saved the file but could not index it: {exc}",
+        )
+
+    return {
+        "status": "success",
+        "filename": file.filename,
+        "saved_as": file_location,
+        "chunks_indexed": chunks,
+    }
+
+
+@app.post("/ask-query")
+async def ask_query(payload: QueryRequest):
+    """Answer from the indexed policies, or refuse.
+
+    Retrieval runs first and its best hit must clear a relevance threshold.
+    Below it there is no answer to give: the model is never asked to fill the
+    gap, because an invented HR policy is worse than an admission of ignorance.
+    """
+    question = (payload.question or "").strip()
+    if not question:
+        raise HTTPException(status_code=400, detail="question is required")
+
+    try:
+        hits = search(question)
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=f"Retrieval failed: {exc}")
+
+    if not hits:
+        return {
+            "answer": (
+                "I could not find anything in the uploaded HR policies that "
+                "answers that. Rather than guess, I would rather say so. Try "
+                "rewording the question, or upload the policy that covers it."
+            ),
+            "sources": [],
+            "grounded": False,
+        }
+
+    try:
+        answer = query_hr_agent(
+            context=format_context(hits),
+            question=question,
+            user_sentiment=sentiment.classify(question),
+        )
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=f"Model call failed: {exc}")
+
+    return {"answer": answer, "sources": citations(hits), "grounded": True}
 
 @app.get("/sentiment")
 async def analyze_sentiment(request: Request):

@@ -1,15 +1,23 @@
-langchain
-langchain-ollama
-langchain-chroma
-pypdf
-langchain_community
-transformers
-imapclient
-pyzmail36
-torch
+# Web layer
 fastapi
 uvicorn
 pydantic
-python-multipart
-python-dotenv
-msal
+python-multipart          # parses the multipart upload in /upload-policy
+itsdangerous              # required by starlette's SessionMiddleware
+requests                  # Microsoft Graph calls
+python-dotenv             # loads .env at startup
+msal                      # Microsoft Entra ID sign-in
+
+# Retrieval over policy PDFs
+langchain-core
+langchain-text-splitters
+langchain-chroma
+langchain-ollama
+pypdf
+
+# Optional. Only used to set the tone of an answer from the question's
+# sentiment. sentiment.py imports these lazily and falls back to a neutral
+# tone when they are missing, so answering questions does not depend on them,
+# and torch is a large download.
+transformers
+torch
