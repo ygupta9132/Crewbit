@@ -133,6 +133,56 @@ npm start
 
 ---
 
+## API
+
+Both routes are on the FastAPI service (port 9001).
+
+### `POST /upload-policy`
+
+Multipart, field `file`, PDF only. Saves the file and indexes it.
+
+```json
+{ "status": "success", "filename": "HR-Policy.pdf",
+  "saved_as": "./policy_uploads/<uuid>-HR-Policy.pdf", "chunks_indexed": 42 }
+```
+
+### `POST /ask-query`
+
+```json
+{ "question": "how much leave carries over?" }
+```
+
+Answered, when retrieval clears the threshold:
+
+```json
+{ "answer": "...", "grounded": true,
+  "sources": [{ "source": "HR-Policy.pdf", "page": 4, "score": 0.82 }] }
+```
+
+Refused, when it does not. Note `grounded: false` and the empty source list.
+The model is not called in this case:
+
+```json
+{ "answer": "I could not find anything in the uploaded HR policies ...",
+  "grounded": false, "sources": [] }
+```
+
+A failing vector store or model server returns 502 rather than a made-up
+answer. The threshold is `RETRIEVAL_SCORE_THRESHOLD`, default 0.35.
+
+## Tests
+
+```
+cd backend
+python -m venv .venv
+.venv/Scripts/python -m pip install -r requirements-dev.txt
+.venv/Scripts/python -m pytest tests/ -q
+```
+
+They stub the vector store and the model, so neither Ollama nor ChromaDB has to
+be running. What they cover is the part this project adds: chunk metadata, the
+relevance gate, the refusal path and the error paths.
+
 ## Ollama Model Management Notes
 
 - Ollama CLI and required models must run on the backend server’s machine.
@@ -157,11 +207,18 @@ ollama pull <model-name>
 
 ## Features
 
-- Instant employee query support using advanced LLMs
-- PDF HR policy upload and search
-- Sentiment analysis for HR chat
-- Modular backend (FastAPI + Node)
-- React-based modern UI
+- Employee questions answered from your own policy PDFs, every answer carrying
+  the file and page it came from
+- **Refuses rather than guesses.** Retrieval runs first and its best match must
+  clear a relevance threshold. Below it the model is never called at all, because
+  an invented HR policy is worse than an admission of ignorance
+- Policy PDFs are chunked with source and page metadata on upload and indexed
+  into ChromaDB
+- Everything runs locally on Ollama: no policy text and no employee question
+  leaves the machine
+- Sentiment of a question sets the tone of the reply, and degrades to a neutral
+  tone when the model is unavailable
+- Modular backend (FastAPI + Node) and a React UI
 
 ---
 

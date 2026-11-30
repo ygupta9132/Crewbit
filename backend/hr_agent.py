@@ -1,5 +1,4 @@
-from langchain_ollama.llms import OllamaLLM
-from langchain_core.prompts import ChatPromptTemplate
+import os
 
 template = """
 You are an AI-powered HR Buddy for our organization. 
@@ -25,12 +24,29 @@ Employee question:
 
 """
 
-model = OllamaLLM(model="llama3.2")
-prompt = ChatPromptTemplate.from_template(template)
-chain = prompt | model
+MODEL = os.getenv("OLLAMA_MODEL", "llama3.2")
+
+_chain = None
+
+
+def get_chain():
+    """Build the prompt-and-model chain once, on first use.
+
+    Built lazily so that importing this module does not require the Ollama
+    client, which lets the surrounding routing and retrieval be tested
+    without a model server running.
+    """
+    global _chain
+    if _chain is None:
+        from langchain_core.prompts import ChatPromptTemplate
+        from langchain_ollama.llms import OllamaLLM
+
+        _chain = ChatPromptTemplate.from_template(template) | OllamaLLM(model=MODEL)
+    return _chain
+
 
 def query_hr_agent(context, question, user_sentiment):
-    return chain.invoke({
+    return get_chain().invoke({
         "context": context,
         "question": question,
         "user_sentiment": user_sentiment,
