@@ -54,19 +54,19 @@ def test_it_refuses_when_nothing_clears_the_threshold(client, spy, monkeypatch):
 
 def test_it_answers_and_cites_when_retrieval_succeeds(client, spy, monkeypatch):
     hits = [(Doc("Carry forward is capped at 15 days.",
-                 source="HR-Policy.pdf", page=4), 0.82)]
+                 source="Sample-HR-Policy.pdf", page=4), 0.82)]
     monkeypatch.setattr(main, "search", lambda q: hits)
 
     body = client.post("/ask-query", json={"question": "how much leave carries over"}).json()
 
     assert body["grounded"] is True
     assert body["answer"] == "stub answer"
-    assert body["sources"] == [{"source": "HR-Policy.pdf", "page": 4, "score": 0.82}]
+    assert body["sources"] == [{"source": "Sample-HR-Policy.pdf", "page": 4, "score": 0.82}]
 
     assert len(spy) == 1
     # The retrieved text reaches the prompt, labelled with where it came from.
     assert "Carry forward is capped at 15 days." in spy[0]["context"]
-    assert "[HR-Policy.pdf, page 4]" in spy[0]["context"]
+    assert "[Sample-HR-Policy.pdf, page 4]" in spy[0]["context"]
     assert spy[0]["user_sentiment"] == "neutral"
 
 
