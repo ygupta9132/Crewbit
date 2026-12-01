@@ -60,7 +60,7 @@ def ingest_pdf(path, source_name=None):
     """Split a policy PDF into chunks and add them to the collection.
 
     Every chunk carries the file it came from and its page, so an answer can
-    cite "HR-Policy.pdf, page 4" rather than asserting something unattributable.
+    cite "Sample-HR-Policy.pdf, page 4" rather than asserting something unattributable.
     Returns the number of chunks added.
     """
     # pypdf directly rather than langchain_community's PyPDFLoader: that

@@ -11,7 +11,7 @@ import pytest
 import vectorstore
 
 PDF = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-                   "policy_uploads", "HR-Policy.pdf")
+                   "policy_uploads", "Sample-HR-Policy.pdf")
 
 
 class StubStore:
@@ -45,7 +45,7 @@ def test_every_chunk_carries_its_source_and_page(stub):
     vectorstore.ingest_pdf(PDF)
     assert stub.added, "nothing was indexed"
     for doc in stub.added:
-        assert doc.metadata["source"] == "HR-Policy.pdf"
+        assert doc.metadata["source"] == "Sample-HR-Policy.pdf"
         assert isinstance(doc.metadata["chunk"], int)
         # Pages are reported 1-indexed, the way a reader counts them.
         assert doc.metadata["page"] is None or doc.metadata["page"] >= 1
@@ -84,19 +84,19 @@ def test_search_keeps_hits_at_or_above_the_threshold(monkeypatch):
 
 
 def test_format_context_labels_each_chunk_with_source_and_page():
-    hits = [(Doc("Carry forward is capped at 15 days.", source="HR-Policy.pdf", page=4), 0.9)]
+    hits = [(Doc("Carry forward is capped at 15 days.", source="Sample-HR-Policy.pdf", page=4), 0.9)]
     out = vectorstore.format_context(hits)
-    assert "[HR-Policy.pdf, page 4]" in out
+    assert "[Sample-HR-Policy.pdf, page 4]" in out
     assert "Carry forward is capped at 15 days." in out
 
 
 def test_format_context_omits_the_page_when_unknown():
-    hits = [(Doc("text", source="HR-Policy.pdf", page=None), 0.9)]
-    assert "[HR-Policy.pdf]" in vectorstore.format_context(hits)
+    hits = [(Doc("text", source="Sample-HR-Policy.pdf", page=None), 0.9)]
+    assert "[Sample-HR-Policy.pdf]" in vectorstore.format_context(hits)
 
 
 def test_citations_report_source_page_and_score():
-    hits = [(Doc("t", source="HR-Policy.pdf", page=2), 0.8123)]
+    hits = [(Doc("t", source="Sample-HR-Policy.pdf", page=2), 0.8123)]
     assert vectorstore.citations(hits) == [
-        {"source": "HR-Policy.pdf", "page": 2, "score": 0.812}
+        {"source": "Sample-HR-Policy.pdf", "page": 2, "score": 0.812}
     ]

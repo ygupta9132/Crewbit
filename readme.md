@@ -142,8 +142,8 @@ Both routes are on the FastAPI service (port 9001).
 Multipart, field `file`, PDF only. Saves the file and indexes it.
 
 ```json
-{ "status": "success", "filename": "HR-Policy.pdf",
-  "saved_as": "./policy_uploads/<uuid>-HR-Policy.pdf", "chunks_indexed": 42 }
+{ "status": "success", "filename": "Sample-HR-Policy.pdf",
+  "saved_as": "./policy_uploads/<uuid>-Sample-HR-Policy.pdf", "chunks_indexed": 8 }
 ```
 
 ### `POST /ask-query`
@@ -156,7 +156,7 @@ Answered, when retrieval clears the threshold:
 
 ```json
 { "answer": "...", "grounded": true,
-  "sources": [{ "source": "HR-Policy.pdf", "page": 4, "score": 0.82 }] }
+  "sources": [{ "source": "Sample-HR-Policy.pdf", "page": 4, "score": 0.82 }] }
 ```
 
 Refused, when it does not. Note `grounded: false` and the empty source list.

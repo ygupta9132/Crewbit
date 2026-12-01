@@ -17,10 +17,15 @@ dist/
 build/
 
 # Generated at runtime: the local vector store and whatever users upload.
-# HR-Policy.pdf is a sample and stays tracked; new uploads will not be.
+# Sample-HR-Policy.pdf is the checked-in fixture and stays tracked; real
+# uploads land in the same folder and must not be committed.
 chrome_langchain_db/
 backend/chrome_langchain_db/
-backend/policy_uploads/
+# Note the trailing /*: excluding the directory itself would make the
+# negation below impossible, because git will not descend into an
+# excluded directory to re-include a file.
+backend/policy_uploads/*
+!backend/policy_uploads/Sample-HR-Policy.pdf
 
 # Noise
 *.log
