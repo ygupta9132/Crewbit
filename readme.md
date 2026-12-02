@@ -22,7 +22,9 @@ A modular HR automation platform combining advanced AI (using FastAPI, LLMs/Olla
 
 ## Project Overview
 
-The HR AI Agent streamlines HR operations by leveraging AI-driven natural language processing for instant answers, PDF policy search, and advanced sentiment analysis. Built with Python (FastAPI backend), Node.js (Express server, MongoDB), and React (frontend), it empowers HR teams and employees with a seamless policy query and knowledge management experience.
+Crewbit answers employee HR questions from your own policy PDFs. Every answer is built from the indexed documents and cited back to its file and page, and retrieval is gated on a relevance score: when nothing in the policies is close enough to the question, the API refuses rather than hand an empty context to the model and let it improvise a policy. Sentiment is used only to set the tone of the reply and is optional.
+
+Built with Python (FastAPI) for retrieval and the model, Node.js (Express, MongoDB) for accounts and authentication, and React for the frontend. The language model runs locally through Ollama, so policy documents never leave the machine.
 
 ---
 
